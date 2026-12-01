@@ -1,0 +1,192 @@
+[
+  {
+    "id": "table.post",
+    "label": "Create table post",
+    "summary": "Creates table post with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"post\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "post"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"post\"",
+        "sql": "CREATE TABLE `post` (\n  `authorId` int NOT NULL,\n  `content` varchar(191),\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `id` int NOT NULL AUTO_INCREMENT,\n  `title` varchar(191) NOT NULL,\n  PRIMARY KEY (`id`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"post\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "post"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"post\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user",
+    "label": "Create table user",
+    "summary": "Creates table user with its columns, primary key and unique constraints",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "table",
+        "name": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user\" does not exist",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) = 0 AS result",
+        "params": [
+          "user"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user\"",
+        "sql": "CREATE TABLE `user` (\n  `createdAt` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),\n  `email` varchar(191) NOT NULL,\n  `id` int NOT NULL AUTO_INCREMENT,\n  `name` varchar(191),\n  `username` varchar(191),\n  PRIMARY KEY (`id`),\n  CONSTRAINT `user_email_key` UNIQUE (`email`)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?) > 0 AS result",
+        "params": [
+          "user"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.post.post_authorId_idx_e47547ed",
+    "label": "Create index post_authorId_idx_e47547ed on post",
+    "summary": "Creates index post_authorId_idx_e47547ed on post",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "index",
+        "name": "post_authorId_idx_e47547ed",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"post_authorId_idx_e47547ed\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) = 0 AS result",
+        "params": [
+          "post",
+          "post_authorId_idx_e47547ed"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"post_authorId_idx_e47547ed\" on \"post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"post_authorId_idx_e47547ed\"",
+        "sql": "CREATE INDEX `post_authorId_idx_e47547ed` ON `post` (`authorId`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"post_authorId_idx_e47547ed\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ?) > 0 AS result",
+        "params": [
+          "post",
+          "post_authorId_idx_e47547ed"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"post_authorId_idx_e47547ed\" on \"post\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.post.post_authorId_fkey",
+    "label": "Add foreign key post_authorId_fkey on post",
+    "summary": "Adds foreign key post_authorId_fkey on post referencing user",
+    "operationClass": "additive",
+    "target": {
+      "id": "mysql",
+      "details": {
+        "objectType": "foreignKey",
+        "name": "post_authorId_fkey",
+        "table": "post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure foreign key \"post_authorId_fkey\" is missing",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) = 0 AS result",
+        "params": [
+          "post",
+          "post_authorId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "foreign key \"post_authorId_fkey\" on \"post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add foreign key \"post_authorId_fkey\"",
+        "sql": "ALTER TABLE `post` ADD CONSTRAINT `post_authorId_fkey` FOREIGN KEY (`authorId`) REFERENCES `user` (`id`)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify foreign key \"post_authorId_fkey\" exists",
+        "sql": "SELECT (SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ? AND CONSTRAINT_TYPE = ?) > 0 AS result",
+        "params": [
+          "post",
+          "post_authorId_fkey",
+          "FOREIGN KEY"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "foreign key \"post_authorId_fkey\" on \"post\""
+        }
+      }
+    ]
+  }
+]
